@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lilac Portfolio</title>
+
+    <style>
+        /* COLOR PALETTE
+        Lilac: #c7a8e5
+        Deep Lilac: #a077c8
+        Cream: #f8f2e9
+        Dark Text: #3a2f44
+        */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", sans-serif;
+        }
+
+        body {
+            background-color: #f8f2e9;
+            color: #3a2f44;
+            line-height: 1.6;
+        }
+
+        /* Hero Header */
+        .hero {
+            background: linear-gradient(to bottom right, #c7a8e5, #a077c8);
+            padding: 80px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: #a077c8;
+            padding: 12px 0;
+        }
+
+        .navbar ul {
+            list-style: none;
+            text-align: center;
+        }
+
+        .navbar li {
+            display: inline-block;
+            margin: 0 15px;
+        }
+
+        .navbar a {
+            color: #f8f2e9;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+
+        /* Sections */
+        .section {
+            padding: 50px 15%;
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #a077c8;
+        }
+
+        /* Card Boxes */
+        .card {
+            background-color: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 6px solid #c7a8e5;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .skill {
+            background-color: #c7a8e5;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #a077c8;
+            color: #f8f2e9;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Hayley Bowler</h1>
+            <p>Professional Portfolio</p>
+        
+        </div>
+    </header>
+
+    <br>
+   <div>
+        <a href = "MyInterestindex.html" style="color:blue;">Hosting An Event</a>
+    <br>
+    <a href = "Gameindex.html" style="color:blue;">A fun Game</a>
+</div>
+    <nav class="navbar">
+        <ul>
+            <li><a href="#Who">Who</a></li>
+            <li><a href="#education">Education</a></li>
+            <li><a href="#experience">Work Experience</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#volunteer">Volunteer Experience</a></li>
+            <li><a href="#goals">Future Goals</a></li>
+        </ul>
+    </nav>
+
+       <!-- Who am I Section -->
+    <section class="section" id="Who">
+        <h2>Who am I</h2>
+         <div class="card">
+            <p>I am a motivated and detail-focused individual seeking business experience, specifically in fashion, hospitality, and retail. I am passionate about honesty, maintaining high integrity, and delivering excellent service. I strive to be an excellent communicator without being disrespectful. I have a team-first mindset, and a desire to be helpful and welcoming.</p>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section class="section" id="education">
+        <h2>Education</h2>
+        <div class="card">
+            <h3>Brigham Young University, Provo, Utah</h3>
+            <p><strong>Degree:</strong> Business Management</p>
+            <p><strong>Graduation Year:</strong> 2029</p>
+            <p>I am current striving for a Business Management major and an Asain Studies minor. </p>
+        </div>
+    </section>
+
+    <!-- Work Experience Section -->
+    <section class="section" id="experience">
+        <h2>Work Experience</h2>
+
+        <div class="card">
+            <h3>Community Connection Provider — Mountain Lane Home Health</h3>
+            <p><strong>Years:</strong> 2024–2025</p>
+            <ul>
+                <li>Help adults who are physically and cognitively impaired a chance to access community events and opportunities in a safe, supportive way.</li>
+                <li>I provide transportation, help them pay for events and meals, and help them communicate with service providers.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Home Health Respite Providers — Colorado Family Caregivers</h3>
+            <p><strong>Years:</strong> 2024–Present</p>
+            <ul>
+                <li>Provided in-home respite for an adult who has severe medical and physical limitations, including cerebral palsy and seizures.</li>
+                <li>Received CPR certification.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="section" id="skills">
+        <h2>Skills</h2>
+
+        <div class="skills-grid">
+            <span class="skill">Leadership</span>
+            <span class="skill">Communication</span>
+            <span class="skill">Customer Service</span>
+            <span class="skill">Creativity</span>
+            <span class="skill">Technical Skills</span>
+            <span class="skill">Problem Solving</span>
+        </div>
+    </section>
+
+      <!-- Volunteer Experience Section -->
+    <section class="section" id="volunteer">
+        <h2>Volunteer Experience</h2>
+        <div class="card">
+            <p>My first experience with volunteering was through my church, from helping others move to cleaning and bringing meals to others. In high school I was in the Leo’s program all four years. I was also a youth girls camp leader. Recently I have been volunteering at a preschool , helping teachers when they could individually help each student.</p>
+        </div>
+    </section>
+
+    <!-- Future Goals Section -->
+    <section class="section" id="goals">
+        <h2>Future Goals</h2>
+        <div class="card">
+            <p>I intend to get a Business Management major with an Asian studies minor. I hope to gain experience as I am completing these degrees. Eventually I want to start my own business. I am also interested in learning Japanese and traveling there. I will continue to strengthen my faith in God, and one day start a family.</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Hayley Bowler — All Rights Reserved</p>
+    </footer>
+
+</body>
+</html>

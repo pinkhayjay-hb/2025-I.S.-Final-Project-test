@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cottagecore Hole — Levels (Confetti + Color Reset)</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff7fb;
+    --card:#fff;
+    --accent:#ff9fc7;
+    --accent-2:#ffd7e8;
+    --muted:#8b6b7a;
+    --text:#4a2b38;
+    --gold:#d4af37;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(700px 320px at 12% 10%, rgba(255,223,236,0.12), transparent 12%),
+      linear-gradient(180deg,#fffafc 0%,var(--bg) 100%);
+    color:var(--text);
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    display:flex;
+    justify-content:center;
+    padding:28px;
+  }
+
+  .wrap{
+    width:1040px;
+    max-width:calc(100vw - 48px);
+    background:linear-gradient(180deg, rgba(255,255,255,0.95), #fff);
+    border-radius:18px;
+    padding:18px;
+    box-shadow: 0 10px 30px rgba(74,43,56,0.06);
+    border: 3px solid rgba(212,175,55,0.08);
+  }
+
+  header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .logo{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;transform:rotate(-6deg);box-shadow:0 6px 18px rgba(255,159,199,0.18)}
+  h1{margin:0;font-family:"Playfair Display",serif;font-size:20px;color:#3b2130}
+  p.lead{margin:4px 0 0 0;color:var(--muted);font-size:13px}
+
+  .game-area{display:grid;grid-template-columns:700px 1fr;gap:16px;align-items:start}
+  @media (max-width:980px){ .game-area{grid-template-columns:1fr} }
+
+  .canvas-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid rgba(74,43,56,0.03)}
+  canvas{display:block;background:linear-gradient(180deg,#fff2f6,#fff6fb);border-radius:12px;width:100%;height:auto;border:4px solid rgba(212,175,55,0.06);touch-action:none}
+
+  .controls{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{background:transparent;border:2px solid var(--accent);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border-color:var(--gold);color:#2b1722;box-shadow:0 8px 18px rgba(212,175,55,0.07)}
+  .btn:hover{transform:translateY(-3px)}
+
+  .hud{margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .hud .item{background:linear-gradient(90deg, rgba(255,255,255,0.85), rgba(255,245,250,0.6));padding:6px 10px;border-radius:10px;border:1px dashed rgba(74,43,56,0.04)}
+
+  .info-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid rgba(74,43,56,0.03);min-height:420px}
+  .info-card h3{margin:6px 0;font-size:16px;color:#3b2130}
+  .muted{color:var(--muted);font-size:13px;margin-top:10px}
+
+  /* modal */
+  .modal {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(10,6,6,0.25); z-index:99;
+  }
+  .modal .box {
+    background:#fff7fb; border-radius:14px; padding:20px 26px; border:3px solid rgba(212,175,55,0.12);
+    box-shadow: 0 12px 30px rgba(74,43,56,0.08); text-align:center;
+  }
+  .modal .box h2{margin:0 0 8px 0;color:#b24f7b}
+  .modal .box button{margin-top:12px}
+
+  .floral{opacity:0.11;position:fixed;right:12px;bottom:12px;width:200px;pointer-events:none;transform:rotate(-8deg)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true">🍰</div>
+      <div>
+        <h1>Cottagecore Hole — Levels</h1>
+        <p class="lead">Grow your cozy hole by absorbing desserts, flowers and furniture. Desserts move every 8s — catch them!</p>
+      </div>
+    </header>
+    <br>
+        <a href = "index.html" >Resume</a>
+    <br>
+    <a href = "MyInterestindex.html">Hosting An Event</a>
+    <br>
+    <section class="game-area">
+      <div class="canvas-card">
+        <canvas id="c" width="680" height="680"></canvas>
+
+        <div class="controls" role="toolbar" aria-label="controls">
+          <button class="btn primary" id="startBtn">Start</button>
+          <button class="btn" id="pauseBtn">Pause</button>
+          <button class="btn" id="endBtn">End</button>
+
+          <div style="margin-left:auto;font-size:13px;color:var(--muted)">Move: Arrow keys / WASD • Drag to move</div>
+        </div>
+
+        <div class="hud" aria-live="polite">
+          <div class="item">Level: <strong id="levelDisplay">1</strong></div>
+          <div class="item">Score: <strong id="scoreDisplay">0</strong></div>
+          <div class="item">Objects left: <strong id="leftDisplay">0</strong></div>
+          <div class="item">Time: <strong id="timeDisplay">60</strong>s</div>
+        </div>
+      </div>
+
+      <aside class="info-card">
+        <h3>Tips</h3>
+        <ul style="color:var(--muted);line-height:1.5;margin:8px 0 0 16px">
+          <li>Smaller items are easy to eat — build up size gradually.</li>
+          <li>Desserts are tasty but move every 8 seconds if left alone.</li>
+          <li>Don't try to eat something much bigger than your hole — it will push you back.</li>
+        </ul>
+
+        <h3 style="margin-top:12px">Levels</h3>
+        <p style="color:var(--muted)">3 levels — each increases object count and speed slightly. Clear the required objects to progress.</p>
+      </aside>
+    </section>
+
+    <footer style="margin-top:14px;text-align:center;color:var(--muted);font-size:13px">Cottagecore Hole • Pink & Gold theme</footer>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="box" id="modalBox">
+      <h2 id="modalTitle">Level Complete!</h2>
+      <div id="modalMsg" style="color:var(--muted);margin-top:6px">Ready for the next level?</div>
+      <div style="margin-top:12px">
+        <button class="btn primary" id="nextBtn">Next Level</button>
+        <button class="btn" id="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <svg class="floral" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g fill="#ffd7e8"><circle cx="40" cy="40" r="20"/><circle cx="70" cy="30" r="12"/><circle cx="120" cy="45" r="26"/><circle cx="320" cy="150" r="38"/></g>
+  </svg>
+
+<script>
+/* ---------- Game variables ---------- */
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+let running = false, paused = false;
+let accumSec = 0;
+
+let level = 1;
+const MAX_LEVEL = 3;
+const LEVEL_CONFIG = {
+  1: { count: 6, time: 45, speedMult: 1.0 },
+  2: { count: 10, time: 50, speedMult: 1.15 },
+  3: { count: 15, time: 65, speedMult: 1.25 }
+};
+
+let objects = []; // {id,x,y,r,vx,vy,type,emoji,isDessert}
+let player = { x: W/2, y: H/2, r: 22, baseSpeed: 2.6, color: "#0a0a0a" };
+let score = 0;
+let timeLeft = LEVEL_CONFIG[level].time;
+
+let pointer = null;
+const DESSERTS = ['🧁','🥧','🍰','🍪','🍫','🍩','🍮','🍧'];
+const TYPES = [
+  {name:'Tiny Flower', emoji:'🌼', min:6, max:12, points:1},
+  {name:'Dessert', emoji:null, min:12, max:26, points:4, isDessert:true},
+  {name:'Butterfly', emoji:'🦋', min:10, max:16, points:2},
+  {name:'Chair', emoji:'🪑', min:30, max:44, points:10},
+  {name:'Table', emoji:'🪑', min:40, max:64, points:18},
+  {name:'Picnic Basket', emoji:'🧺', min:18, max:30, points:6},
+  {name:'Cat', emoji:'🐈', min:14, max:28, points:5},
+  {name:'Shrub', emoji:'🌿', min:8, max:18, points:2}
+];
+
+let dessertMoveAccumulator = 0; // ms
+let particles = [];
+
+/* ---------- Helpers ---------- */
+function rand(min,max){ return Math.random()*(max-min)+min; }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function randomColor(){
+  const pastel = [
+    "#ff8fb8", "#ffb3d1", "#ffcedd",
+    "#ffc7f5", "#e5b4ff", "#dab6fc",
+    "#bde0fe", "#caffbf"
+  ];
+  return pastel[Math.floor(Math.random()*pastel.length)];
+}
+
+/* ---------- Confetti Explosion (NEW) ---------- */
+function confettiExplosion(x,y){
+  for(let i=0;i<140;i++){
+    particles.push({
+      x, y,
+      vx: (Math.random()-0.5)*10,
+      vy: (Math.random()-0.5)*10,
+      life: 40 + Math.random()*20,
+      color: randomColor()
+    });
+  }
+}
+
+/* ---------- Spawn ---------- */
+function spawnForLevel(l){
+  objects = [];
+  const cfg = LEVEL_CONFIG[l];
+  const baseCount = cfg.count;
+  for(let i=0;i<baseCount;i++){
+    spawnRandom();
+  }
+  // HUD
+  document.getElementById('leftDisplay').textContent = objects.length;
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('levelDisplay').textContent = level;
+  timeLeft = cfg.time;
+  document.getElementById('timeDisplay').textContent = timeLeft;
+}
+
+/* Spawn one entity */
+function spawnRandom(){
+  const spec = TYPES[Math.floor(rand(0,TYPES.length))];
+  const r = Math.floor(rand(spec.min, spec.max));
+  let tries = 0;
+  while(tries++ < 200){
+    const x = rand(r, W - r);
+    const y = rand(r, H - r);
+    if(Math.hypot(x-player.x, y-player.y) > player.r + r + 80){
+      const angle = rand(0, Math.PI*2);
+      const speed = rand(0.12, 0.9) * LEVEL_CONFIG[level].speedMult;
+      const isDessert = !!spec.isDessert;
+      objects.push({
+        id: uid(), x, y, r,
+        vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+        type: spec, emoji: isDessert ? (DESSERTS[Math.floor(rand(0,DESSERTS.length))]) : (spec.emoji || null),
+        isDessert: isDessert
+      });
+      return;
+    }
+  }
+}
+
+/* ---------- Game lifecycle ---------- */
+function startGame(){
+  if(running) return;
+  running = true;
+  paused = false;
+  score = 0;
+  level = 1;
+  player.x = W/2; player.y = H/2; player.r = 22; player.color = "#0a0a0a";
+  document.getElementById('pauseBtn').textContent = 'Pause';
+  spawnForLevel(level);
+  accumSec = 0;
+  dessertMoveAccumulator = 0;
+  requestAnimationFrame(loop);
+}
+
+function pauseToggle(){
+  if(!running) return;
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
+}
+
+function endGame(){
+  running = false;
+  paused = false;
+  showModal('Game Over', 'Final score: ' + score, false);
+}
+
+/* ---------- Modal for level transitions ---------- */
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalMsg = document.getElementById('modalMsg');
+const nextBtn = document.getElementById('nextBtn');
+const closeBtn = document.getElementById('closeBtn');
+
+function showModal(title, msg, showNext){
+  modalTitle.textContent = title;
+  modalMsg.textContent = msg;
+  modal.style.display = 'flex';
+  nextBtn.style.display = showNext ? 'inline-block' : 'none';
+}
+function hideModal(){ modal.style.display = 'none'; }
+
+/* ---------- Collision and absorption ---------- */
+function tryAbsorb(obj){
+  if(obj.r < player.r * 0.9){
+    // grow by area
+    const playerArea = Math.PI * player.r * player.r;
+    const entArea = Math.PI * obj.r * obj.r;
+    player.r = Math.sqrt((playerArea + entArea) / Math.PI);
+    score += Math.max(1, Math.round(obj.type.points));
+    // particles (simple)
+    for(let i=0;i<6;i++){
+      particles.push({x: obj.x, y: obj.y, vx:(Math.random()-0.5)*3, vy:(Math.random()-0.5)*3, life:30, color: '#ffd7e8'});
+    }
+    // remove
+    objects = objects.filter(o => o.id !== obj.id);
+    return true;
+  } else {
+    // bump back
+    const ang = Math.atan2(player.y - obj.y, player.x - obj.x);
+    player.x += Math.cos(ang) * 8;
+    player.y += Math.sin(ang) * 8;
+    player.r = Math.max(12, player.r - Math.min(1.2, obj.r * 0.02));
+    score = Math.max(0, score - 1);
+    return false;
+  }
+}
+
+/* ---------- Movement input ---------- */
+const keys = {};
+window.addEventListener('keydown', e => { keys[e.key] = true; });
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  pointer = e;
+});
+canvas.addEventListener('pointermove', e => {
+  if(pointer && e.pointerId === pointer.pointerId) pointer = e;
+});
+canvas.addEventListener('pointerup', e => {
+  if(pointer && e.pointerId === pointer.pointerId) pointer = null;
+});
+
+/* ---------- Desserts move every 8s ---------- */
+function moveDesserts(){
+  objects.forEach(o => {
+    if(o.isDessert){
+      const nx = Math.max(o.r, Math.min(W - o.r, o.x + rand(-180,180)));
+      const ny = Math.max(o.r, Math.min(H - o.r, o.y + rand(-180,180)));
+      const dx = nx - o.x, dy = ny - o.y;
+      const mag = Math.hypot(dx,dy) || 1;
+      o.vx = (dx/mag) * rand(0.6,1.4) * LEVEL_CONFIG[level].speedMult;
+      o.vy = (dy/mag) * rand(0.6,1.4) * LEVEL_CONFIG[level].speedMult;
+      o.emoji = DESSERTS[Math.floor(rand(0, DESSERTS.length))];
+    }
+  });
+}
+
+/* ---------- Game update ---------- */
+function update(dt){
+  if(!running || paused) return;
+
+  // timers
+  accumSec += dt;
+  dessertMoveAccumulator += dt;
+
+  // every second reduce timeLeft
+  if(accumSec >= 1000){
+    accumSec -= 1000;
+    timeLeft = Math.max(0, timeLeft - 1);
+    document.getElementById('timeDisplay').textContent = timeLeft;
+    if(timeLeft <= 0){
+      endGame();
+    }
+  }
+
+  // desserts move each 8000 ms
+  if(dessertMoveAccumulator >= 8000){
+    dessertMoveAccumulator = 0;
+    moveDesserts();
+  }
+
+  // spawn occasional entity if objects are few
+  if(objects.length < LEVEL_CONFIG[level].count){
+    spawnRandom();
+  }
+
+  // move objects
+  objects.forEach(o => {
+    o.x += o.vx * dt * 0.06;
+    o.y += o.vy * dt * 0.06;
+    // damping
+    o.vx *= 0.995; o.vy *= 0.995;
+    // bounds
+    if(o.x < o.r) { o.x = o.r; o.vx *= -1; }
+    if(o.x > W - o.r) { o.x = W - o.r; o.vx *= -1; }
+    if(o.y < o.r) { o.y = o.r; o.vy *= -1; }
+    if(o.y > H - o.r) { o.y = H - o.r; o.vy *= -1; }
+  });
+
+  // player movement (keyboard)
+  let mvx = 0, mvy = 0;
+  if(keys['ArrowLeft'] || keys['a']) mvx -= 1;
+  if(keys['ArrowRight'] || keys['d']) mvx += 1;
+  if(keys['ArrowUp'] || keys['w']) mvy -= 1;
+  if(keys['ArrowDown'] || keys['s']) mvy += 1;
+
+  // pointer drag overrides
+  if(pointer){
+    const rect = canvas.getBoundingClientRect();
+    const px = (pointer.clientX - rect.left) * (canvas.width / rect.width);
+    const py = (pointer.clientY - rect.top) * (canvas.height / rect.height);
+    const dx = px - player.x, dy = py - player.y;
+    const distp = Math.hypot(dx,dy);
+    if(distp > 2){
+      mvx = dx / distp; mvy = dy / distp;
+    } else { mvx = mvy = 0; }
+  }
+
+  // apply movement (speed scales down slightly with size)
+  if(mvx !== 0 || mvy !== 0){
+    const mag = Math.hypot(mvx,mvy) || 1;
+    const speedScale = Math.max(0.35, 1 - (player.r / 420));
+    const spd = player.baseSpeed * 6 * speedScale;
+    player.x += (mvx/mag) * spd * (dt/16);
+    player.y += (mvy/mag) * spd * (dt/16);
+  }
+
+  // clamp player
+  player.x = Math.max(player.r, Math.min(W - player.r, player.x));
+  player.y = Math.max(player.r, Math.min(H - player.r, player.y));
+
+  // interactions: check collisions with objects
+  for(let i = objects.length - 1; i >= 0; i--){
+    const o = objects[i];
+    const d = Math.hypot(player.x - o.x, player.y - o.y);
+    if(d < player.r + o.r){
+      tryAbsorb(o);
+    }
+  }
+
+  // ---------- ★ NEW: Hole too big? Explode ★
+  const EXPLOSION_THRESHOLD = 160;
+  if(player.r >= EXPLOSION_THRESHOLD){
+    // make confetti particles
+    confettiExplosion(player.x, player.y);
+
+    // reset size
+    player.r = 22;
+
+    // change color
+    player.color = randomColor();
+
+    // small bonus score for big burst
+    score += 10;
+  }
+
+  // particles update
+  particles.forEach(p => {
+    p.x += p.vx * dt * 0.06;
+    p.y += p.vy * dt * 0.06;
+    p.vy += 0.05; // gentle gravity on confetti
+    p.life -= dt * 0.06;
+  });
+  particles = particles.filter(p => p.life > 0);
+
+  // HUD
+  document.getElementById('scoreDisplay').textContent = Math.round(score);
+  document.getElementById('leftDisplay').textContent = objects.length;
+
+  // level clear condition
+  if(objects.length <= 0){
+    running = false;
+    showModal('Level ' + level + ' Cleared!', 'You cleared level ' + level + '.', level < MAX_LEVEL);
+  }
+}
+
+/* ---------- Draw ---------- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // background
+  ctx.fillStyle = '#fff7fb';
+  ctx.fillRect(0,0,W,H);
+
+  // draw objects (small first)
+  const sorted = objects.slice().sort((a,b)=>a.r - b.r);
+  sorted.forEach(o => {
+    // shadow
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    ctx.ellipse(o.x + 3, o.y + 6, o.r*0.9, o.r*0.45, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // body
+    ctx.beginPath();
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = 'rgba(243,201,216,0.9)';
+    ctx.lineWidth = 2;
+    ctx.arc(o.x, o.y, o.r, 0, Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    // emoji
+    ctx.font = Math.max(12, Math.min(32, o.r)) + 'px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#4a2b38';
+    ctx.fillText(o.emoji || o.type.emoji || '•', o.x, o.y + 1);
+  });
+
+  // hole rim
+  ctx.beginPath();
+  ctx.fillStyle = '#fff1f6';
+  ctx.arc(player.x, player.y, player.r + 6, 0, Math.PI*2);
+  ctx.fill();
+
+  // gold ring
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(212,175,55,0.22)';
+  ctx.lineWidth = 6;
+  ctx.arc(player.x, player.y, player.r + 3, 0, Math.PI*2);
+  ctx.stroke();
+
+  // core hole (colored now)
+  ctx.beginPath();
+  ctx.fillStyle = player.color;
+  ctx.arc(player.x, player.y, player.r, 0, Math.PI*2);
+  ctx.fill();
+
+  // particles (confetti & absorb bits)
+  particles.forEach(p=>{
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+    ctx.globalAlpha = 1;
+  });
+
+  // decorative border
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(212,175,55,0.06)';
+  ctx.lineWidth = 6;
+  const pad = 6, rad = 14;
+  ctx.moveTo(pad + rad, pad);
+  ctx.lineTo(W - pad - rad, pad);
+  ctx.quadraticCurveTo(W - pad, pad, W - pad, pad + rad);
+  ctx.lineTo(W - pad, H - pad - rad);
+  ctx.quadraticCurveTo(W - pad, H - pad, W - pad - rad, H - pad);
+  ctx.lineTo(pad + rad, H - pad);
+  ctx.quadraticCurveTo(pad, H - pad, pad, H - pad - rad);
+  ctx.lineTo(pad, pad + rad);
+  ctx.quadraticCurveTo(pad, pad, pad + rad, pad);
+  ctx.closePath();
+  ctx.stroke();
+}
+
+/* ---------- Main loop ---------- */
+let lastFrame = performance.now();
+function loop(now){
+  const dt = now - lastFrame;
+  lastFrame = now;
+  update(dt);
+  draw();
+  if(running) requestAnimationFrame(loop);
+}
+
+/* ---------- Buttons ---------- */
+document.getElementById('startBtn').addEventListener('click', () => {
+  if(!running) startGame();
+});
+document.getElementById('pauseBtn').addEventListener('click', () => {
+  pauseToggle();
+});
+document.getElementById('endBtn').addEventListener('click', () => {
+  endGame();
+});
+
+/* modal buttons */
+nextBtn.addEventListener('click', () => {
+  hideModal();
+  if(level < MAX_LEVEL){
+    level++;
+    player.x = W/2; player.y = H/2; player.r = 22; player.color = randomColor();
+    spawnForLevel(level);
+    running = true; paused = false;
+    lastFrame = performance.now();
+    requestAnimationFrame(loop);
+  } else {
+    showModal('You finished all levels! 🎉', 'Final score: ' + score, false);
+  }
+});
+closeBtn.addEventListener('click', () => { hideModal(); });
+
+/* ---------- Init ---------- */
+spawnForLevel(level);
+draw();
+</script>
+</body>
+</html>

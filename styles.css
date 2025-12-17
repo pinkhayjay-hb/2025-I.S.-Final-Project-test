@@ -1,0 +1,48 @@
+body{
+    background-color: #f8f2e9;
+}
+ .navbar {
+            background: #a077c8;
+            padding: 12px 0;
+        }
+
+        .navbar ul {
+            list-style: none;
+            text-align: center;
+        }
+
+        .navbar li {
+            display: inline-block;
+            margin: 0 15px;
+        }
+
+        .navbar a {
+            color: #f8f2e9;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+h1{
+    color:#a077c8;
+    text-align: center;
+    font-weight: bold;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 55px;
+}
+
+h2{
+    color: #a077c8;
+    text-align: left;
+    font-style: italic;
+    text-decoration: underline;
+}
+
+p{
+    font-family:fantasy;
+}
+
+
